@@ -1,0 +1,16 @@
+# Google OAuth credentials (sensitive)
+credentials.json
+token.json
+templates.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+venv/
+.venv/
+
+# OS
+.DS_Store
+Thumbs.db
