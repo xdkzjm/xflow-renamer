@@ -6,6 +6,7 @@ Interface principal para renomeação automatizada de ativos de vídeo.
 import streamlit as st
 import pandas as pd
 from typing import Optional
+from PIL import Image
 
 from config import (
     UI_CONFIG, DEFAULT_SYNTAX, CAMPAIGN_TYPES, OBJECTIVES,
@@ -21,9 +22,10 @@ from template_manager import (
 
 
 # ─── Page Config ──────────────────────────────────────────────────────────────
+_favicon = Image.open("favicon.png")
 st.set_page_config(
     page_title=UI_CONFIG["page_title"],
-    page_icon=UI_CONFIG["page_icon"],
+    page_icon=_favicon,
     layout=UI_CONFIG["layout"]
 )
 
