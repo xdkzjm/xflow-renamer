@@ -385,6 +385,13 @@ def init_session_state():
         st.session_state.drive_service = DriveService()
     if 'authenticated' not in st.session_state:
         st.session_state.authenticated = False
+        # Auto-connect no cloud (secrets disponíveis)
+        try:
+            if st.secrets.get("google_oauth", None):
+                st.session_state.drive_service.authenticate()
+                st.session_state.authenticated = True
+        except Exception:
+            pass
     if 'files' not in st.session_state:
         st.session_state.files = []
     if 'preview_data' not in st.session_state:

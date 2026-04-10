@@ -3,6 +3,9 @@ credentials.json
 token.json
 templates.json
 
+# Streamlit secrets (sensitive)
+.streamlit/secrets.toml
+
 # Python
 __pycache__/
 *.py[cod]

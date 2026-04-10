@@ -1,18 +1,27 @@
 """
 xflow Renamer - Google Drive Service
 Integração com Google Drive API para listagem e renomeação de arquivos.
+Suporta execução local (OAuth Desktop) e cloud (Streamlit Secrets).
 """
 
 import os
 import re
 from typing import Optional
 from google.oauth2.credentials import Credentials
-from google_auth_oauthlib.flow import InstalledAppFlow
 from google.auth.transport.requests import Request
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 
 from config import DRIVE_SCOPES, VIDEO_EXTENSIONS, IMAGE_EXTENSIONS
+
+
+def _is_cloud_environment() -> bool:
+    """Detecta se está rodando no Streamlit Cloud."""
+    try:
+        import streamlit as st
+        return bool(st.secrets.get("google_oauth", None))
+    except Exception:
+        return False
 
 
 class DriveService:
@@ -34,10 +43,39 @@ class DriveService:
     def authenticate(self) -> bool:
         """
         Realiza autenticação OAuth2 com o Google Drive.
+        Usa Streamlit Secrets no cloud, ou fluxo Desktop local.
         
         Returns:
             True se autenticação bem sucedida
         """
+        if _is_cloud_environment():
+            return self._authenticate_cloud()
+        else:
+            return self._authenticate_local()
+    
+    def _authenticate_cloud(self) -> bool:
+        """Autenticação via Streamlit Secrets (cloud deployment)."""
+        import streamlit as st
+        
+        oauth = st.secrets["google_oauth"]
+        
+        self.creds = Credentials(
+            token=None,
+            refresh_token=oauth["refresh_token"],
+            token_uri=oauth["token_uri"],
+            client_id=oauth["client_id"],
+            client_secret=oauth["client_secret"],
+            scopes=DRIVE_SCOPES
+        )
+        
+        # Força refresh para obter access token válido
+        self.creds.refresh(Request())
+        
+        self.service = build('drive', 'v3', credentials=self.creds)
+        return True
+    
+    def _authenticate_local(self) -> bool:
+        """Autenticação via OAuth Desktop (execução local)."""
         # Verifica se já existe token salvo
         if os.path.exists(self.token_path):
             self.creds = Credentials.from_authorized_user_file(self.token_path, DRIVE_SCOPES)
@@ -58,6 +96,7 @@ class DriveService:
                         "Baixe as credenciais do Google Cloud Console."
                     )
                 
+                from google_auth_oauthlib.flow import InstalledAppFlow
                 flow = InstalledAppFlow.from_client_secrets_file(
                     self.credentials_path, DRIVE_SCOPES
                 )
